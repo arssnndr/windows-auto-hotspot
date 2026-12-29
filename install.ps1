@@ -1,11 +1,9 @@
-# Set path script secara dinamis
 $scriptPath = Join-Path $PSScriptRoot "enable_hotspot.ps1"
-$xmlPath = Join-Path $PSScriptRoot "task.xml"
+$action = "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$scriptPath`""
 
-# Update path di task.xml (jika perlu)
-$content = Get-Content $xmlPath
-$content = $content -replace 'C:\Users\ariss\AppData\Local\hermes\cache\scratch\enable_hotspot_silent.ps1', $scriptPath
-$content | Set-Content $xmlPath
-
-schtasks /create /tn "AutoEnableHotspot" /xml "$xmlPath" /f
-Write-Host "Task berhasil dibuat."
+schtasks /create /tn "AutoEnableHotspot" /tr $action /sc ONEVENT /ec "Microsoft-Windows-WLAN-AutoConfig/Operational" /mo "*[System[(EventID=8001)]]" /f
+if ($LASTEXITCODE -eq 0) {
+    Write-Host "Task AutoEnableHotspot berhasil dibuat."
+} else {
+    exit $LASTEXITCODE
+}
